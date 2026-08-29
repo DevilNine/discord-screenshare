@@ -312,13 +312,14 @@ app.post('/api/session', async (req, res) => {
  * Identidade de teste com instância à escolha. Fora do ar em produção: poder
  * escolher a instância permitiria espiar as salas de qualquer canal de voz.
  */
-app.post('/api/session-dev', (req, res) => {
-  if (isProd) return res.status(404).end();
-  const { instance_id = 'dev', name = 'Dev', call = null } = req.body ?? {};
-  res.json(
-    issueIdentity(instance_id, `dev-${name}`, name, null, 8 * 60 * 60, call ? { call } : {}),
-  );
-});
+if (!isProd) {
+  app.post('/api/session-dev', (req, res) => {
+    const { instance_id = 'dev', name = 'Dev', call = null } = req.body ?? {};
+    res.json(
+      issueIdentity(instance_id, `dev-${name}`, name, null, 8 * 60 * 60, call ? { call } : {}),
+    );
+  });
+}
 
 app.post('/api/session-guest', (req, res) => {
   const raw = String(req.body?.name ?? '')
